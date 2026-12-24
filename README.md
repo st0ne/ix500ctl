@@ -85,6 +85,8 @@ Reconnect the scanner afterward. The rule uses `uaccess` for the active local us
 ix500ctl info
 ix500ctl firmware info
 ix500ctl device info
+ix500ctl device hosts show
+ix500ctl device hosts pair --host-id HEX --confirm [--replace-existing]
 ix500ctl device password show
 ix500ctl device password set --ask-password
 ix500ctl wifi status
@@ -99,6 +101,20 @@ ix500ctl network set --static --ip IPv4 --netmask IPv4 --gateway IPv4
 ### Device information
 
 `info`, `device info`, and `firmware info` read scanner identity, inquiry, or firmware details over USB. `wifi status` reads the hardware-switch state. `wifi profile` displays saved/reported profile fields; it is not a live WLAN association check and does not display the saved key.
+
+### Desktop pairing
+
+Connect the scanner over USB and close other scanner clients first. Replace `HEX` with a stable, nonzero **16-digit hexadecimal host ID**.
+
+```sh
+ix500ctl device hosts show
+ix500ctl device hosts pair --host-id HEX --confirm
+
+# Explicitly replace a different existing desktop:
+ix500ctl device hosts pair --host-id HEX --replace-existing --confirm
+```
+
+The scanner stores one paired desktop. Without `--replace-existing`, another ID is never overwritten; the same ID causes no write. Replacement removes the previous pairing. The new ID is read back for verification; after an uncertain failure, inspect the table before retrying.
 
 ### Scanner connection password
 

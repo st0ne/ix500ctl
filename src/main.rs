@@ -1,4 +1,5 @@
 mod device_info;
+mod hosts;
 mod network;
 mod password;
 mod protocol;
@@ -31,6 +32,14 @@ fn run() -> Result<(), String> {
         [cmd] if cmd == "info" => scanner::info(),
         [firmware, info] if firmware == "firmware" && info == "info" => scanner::firmware_info(),
         [device, info] if device == "device" && info == "info" => scanner::device_info(),
+        [device, hosts, show] if device == "device" && hosts == "hosts" && show == "show" => {
+            hosts::show()
+        }
+        [device, hosts, pair, rest @ ..]
+            if device == "device" && hosts == "hosts" && pair == "pair" =>
+        {
+            hosts::pair(rest)
+        }
         [device, password, show]
             if device == "device" && password == "password" && show == "show" =>
         {
@@ -62,7 +71,23 @@ fn run() -> Result<(), String> {
 }
 
 fn print_usage() {
-    eprintln!("Usage:\n  ix500ctl info\n  ix500ctl firmware info\n  ix500ctl device info\n  ix500ctl device password show\n  ix500ctl device password set --ask-password\n  ix500ctl wifi status\n  ix500ctl wifi profile\n  ix500ctl wifi verify-key --ask-password\n  ix500ctl wifi set --ssid SSID --security WPA2-PSK --ask-password [--debug-protocol]\n  ix500ctl network show\n  ix500ctl network set --dhcp\n  ix500ctl network set --static --ip IPv4 --netmask IPv4 --gateway IPv4");
+    eprintln!(
+        "Usage:
+  ix500ctl info
+  ix500ctl firmware info
+  ix500ctl device info
+  ix500ctl device hosts show
+  ix500ctl device hosts pair --host-id HEX --confirm [--replace-existing]
+  ix500ctl device password show
+  ix500ctl device password set --ask-password
+  ix500ctl wifi status
+  ix500ctl wifi profile
+  ix500ctl wifi verify-key --ask-password
+  ix500ctl wifi set --ssid SSID --security WPA2-PSK --ask-password [--debug-protocol]
+  ix500ctl network show
+  ix500ctl network set --dhcp
+  ix500ctl network set --static --ip IPv4 --netmask IPv4 --gateway IPv4"
+    );
 }
 
 fn wifi_profile() -> Result<(), String> {
